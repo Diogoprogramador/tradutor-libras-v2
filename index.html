@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DIOGO - Tradutor de Português e Inglês para LIBRAS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            color: #f1f5f9;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 950px;
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            padding: 25px 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        h1 {
+            text-align: center;
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2.2em;
+            font-weight: 800;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 1em;
+            margin-top: -10px;
+            margin-bottom: 5px;
+        }
+
+        .input-section, .output-section {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-bottom: 6px;
+            color: #cbd5e1;
+            font-weight: 600;
+            font-size: 0.95em;
+            letter-spacing: 0.5px;
+        }
+
+        textarea {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 2px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            font-size: 1em;
+            color: #f8fafc;
+            resize: none;
+            height: 80px;
+            transition: all 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #6366f1;
+            background: rgba(15, 23, 42, 0.8);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 10px 24px;
+            font-size: 0.95em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 700;
+        }
+
+        .translate-btn {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            flex: 1;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        .translate-btn:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.1);
+        }
+
+        .clear-btn {
+            background: #ef4444;
+            color: white;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+        }
+
+        .clear-btn:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        /* LIMITADOR DA ÁREA DE IMAGENS COM SCROLL INTERNO */
+        .libras-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 15px;
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            height: 220px; /* Altura fixa para não empurrar a tela */
+            overflow-y: auto; /* Adiciona rolagem vertical quando necessário */
+            align-content: flex-start;
+        }
+
+        /* Customização da barra de rolagem */
+        .libras-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .libras-container::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.1);
+            border-radius: 10px;
+        }
+        .libras-container::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+        }
+        .libras-container::-webkit-scrollbar-thumb:hover {
+            background: rgba(255,255,255,0.4);
+        }
+
+        .placeholder {
+            color: #64748b;
+            font-style: italic;
+            text-align: center;
+            width: 100%;
+            margin-top: auto;
+            margin-bottom: auto;
+            font-size: 1em;
+        }
+
+        /* IMAGENS MAIS COMPACTAS */
+        .letter-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(30, 41, 59, 0.9);
+            padding: 6px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+
+        .libras-image {
+            width: 65px; /* Tamanho reduzido para melhor visualização em lote */
+            height: 65px;
+            object-fit: contain;
+            background: white;
+            border-radius: 6px;
+            padding: 4px;
+        }
+
+        .letter-label {
+            text-align: center;
+            font-size: 0.8em;
+            color: #94a3b8;
+            margin-top: 4px;
+            font-weight: 700;
+        }
+
+        .word-separator {
+            width: 20px;
+            height: 65px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6366f1;
+            font-size: 1.5em;
+            opacity: 0.6;
+        }
+
+        /* SEÇÃO DE CONTATO COMPACTA E INTEGRADA */
+        .contact-section {
+            margin-top: 10px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .contact-section h2 {
+            color: #cbd5e1;
+            font-size: 1.1em;
+            font-weight: 700;
+        }
+
+        .contact-info {
+            display: flex;
+            gap: 12px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #e2e8f0;
+            padding: 8px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .contact-item:hover {
+            background: rgba(99, 102, 241, 0.15);
+            border-color: #6366f1;
+            color: white;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .contact-section {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .contact-info {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .contact-item {
+                justify-content: center;
+            }
+            
+            .libras-container {
+                height: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🤟 Diogo Tradutor para LIBRAS</h1>
+        <p class="subtitle">Converta texto em português ou inglês para a Língua de Sinais</p>
+
+        <div class="input-section">
+            <label for="textInput">Digite seu texto:</label>
+            <textarea id="textInput" placeholder="Digite aqui o texto que deseja traduzir..."></textarea>
+            
+            <div class="buttons">
+                <button class="translate-btn" onclick="translateToLibras()">Traduzir para LIBRAS</button>
+                <button class="clear-btn" onclick="clearAll()">Limpar</button>
+            </div>
+        </div>
+
+        <div class="output-section">
+            <label>Tradução em LIBRAS:</label>
+            <div class="libras-container" id="librasOutput">
+                <span class="placeholder">A tradução aparecerá aqui...</span>
+            </div>
+        </div>
+
+        <div class="contact-section">
+            <h2>Contato: Diogo</h2>
+            <div class="contact-info">
+                <a href="https://wa.me/5522992318219" target="_blank" class="contact-item">
+                    <span class="icon">💬</span>
+                    <span class="text">WhatsApp</span>
+                </a>
+                <a href="mailto:diogodonascimentoss123tt@gmail.com" class="contact-item">
+                    <span class="icon">✉️</span>
+                    <span class="text">Email</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const letterToImage = {
+            'a': 'letras/a.jpg', 'b': 'letras/b.jpg', 'c': 'letras/c.jpg',
+            'ç': 'letras/cedilha.jpg', 'd': 'letras/d.jpg', 'e': 'letras/e.jpg',
+            'f': 'letras/f.jpg', 'g': 'letras/g.jpg', 'h': 'letras/h.jpg',
+            'i': 'letras/i.jpg', 'j': 'letras/j.jpg', 'k': 'letras/k.jpg',
+            'l': 'letras/l.jpg', 'm': 'letras/m.jpg', 'n': 'letras/n.jpg',
+            'o': 'letras/o.jpg', 'p': 'letras/p.jpg', 'q': 'letras/q.jpg',
+            'r': 'letras/r.jpg', 's': 'letras/s.jpg', 't': 'letras/t.jpg',
+            'u': 'letras/u.jpg', 'v': 'letras/v.jpg', 'w': 'letras/w.jpg',
+            'x': 'letras/x.jpg', 'y': 'letras/y.jpg', 'z': 'letras/z.jpg'
+        };
+
+        function translateToLibras() {
+            const inputText = document.getElementById('textInput').value.toLowerCase();
+            const outputContainer = document.getElementById('librasOutput');
+            
+            outputContainer.innerHTML = '';
+            
+            if (!inputText.trim()) {
+                outputContainer.innerHTML = '<span class="placeholder">Por favor, digite algum texto para traduzir...</span>';
+                return;
+            }
+
+            const words = inputText.split(/\s+/);
+            
+            words.forEach((word, wordIndex) => {
+                if(word.length === 0) return;
+
+                for (let char of word) {
+                    if (letterToImage[char]) {
+                        const letterContainer = document.createElement('div');
+                        letterContainer.className = 'letter-container';
+                        
+                        const img = document.createElement('img');
+                        img.src = letterToImage[char];
+                        img.alt = char.toUpperCase();
+                        img.className = 'libras-image';
+                        
+                        const label = document.createElement('div');
+                        label.className = 'letter-label';
+                        label.textContent = char.toUpperCase();
+                        
+                        letterContainer.appendChild(img);
+                        letterContainer.appendChild(label);
+                        outputContainer.appendChild(letterContainer);
+                    }
+                }
+                
+                if (wordIndex < words.length - 1) {
+                    const separator = document.createElement('div');
+                    separator.className = 'word-separator';
+                    separator.textContent = '•';
+                    outputContainer.appendChild(separator);
+                }
+            });
+
+            if (outputContainer.children.length === 0) {
+                outputContainer.innerHTML = '<span class="placeholder">Nenhum caractere correspondente encontrado.</span>';
+            }
+        }
+
+        function clearAll() {
+            document.getElementById('textInput').value = '';
+            document.getElementById('librasOutput').innerHTML = '<span class="placeholder">A tradução aparecerá aqui...</span>';
+        }
+
+        document.getElementById('textInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                translateToLibras();
+            }
+        });
+    </script>
+</body>
+</html>
